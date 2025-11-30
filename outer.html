@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mobile Shell Launcher</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    body { background: radial-gradient(circle at 20% 10%, rgba(108,241,199,0.12), transparent 30%), #05070c; }
+    .launcher { max-width: 520px; margin: 0 auto; padding: 18px 14px; display: flex; flex-direction: column; gap: 14px; }
+    .hero-launch { border: 1px solid var(--outline); border-radius: 18px; padding: 18px; background: linear-gradient(135deg, rgba(108,241,199,0.12), rgba(142,181,255,0.12)); }
+    .cta-row { display: flex; gap: 10px; flex-wrap: wrap; }
+    .cta-row a { flex: 1; text-align: center; text-decoration: none; }
+    .note { color: var(--muted); font-size: 13px; }
+  </style>
+</head>
+<body>
+  <main class="launcher">
+    <div class="hero-launch">
+      <p class="eyebrow">外部ランディング</p>
+      <h1>ブラウザ用モバイルシェル</h1>
+      <p class="subtitle">カメラ検出やタスクUIへ1タップで遷移できます。</p>
+      <div class="cta-row">
+        <a class="primary" href="index.html#camera">カメラを開く</a>
+        <a class="ghost" href="index.html">ホームを開く</a>
+      </div>
+    </div>
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <p class="eyebrow">セットアップ</p>
+          <h2>ローカルサーブ & トンネル</h2>
+        </div>
+      </div>
+      <ol class="list" style="padding-left: 18px; color: var(--text);">
+        <li>ターミナルで `node server.js` を実行（ポート8080で静的配信）</li>
+        <li>別ターミナルで `npx localtunnel --port 8080` などを起動し、URLを共有</li>
+        <li>HTTPS必須な場合は `cloudflared tunnel --url http://localhost:8080` なども利用可能</li>
+      </ol>
+      <p class="note">ブラウザで `http://localhost:8080/outer.html` を開くと、このランディングからシェルへ遷移できます。</p>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>モバイルシェル</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.21.0/dist/tf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.2/dist/coco-ssd.min.js"></script>
+  <link rel="manifest" href="manifest.webmanifest" />
+</head>
+<body>
+  <main class="app">
+    <div class="status-bar">
+      <span class="sb-signal">LTE</span>
+      <span class="sb-title">モバイルシェル</span>
+      <span class="sb-battery">82%</span>
+    </div>
+
+    <header class="hero">
+      <div>
+        <p class="eyebrow">ブラウザアクセス</p>
+        <h1>モバイルシェル</h1>
+        <p class="subtitle">1タップ起動、ニュースや共有もこの画面で完結。</p>
+      </div>
+      <button class="primary" id="cta-start">開く</button>
+    </header>
+
+    <nav class="tab-nav" id="tab-nav">
+      <button class="tab-link active" data-screen="home">ホーム</button>
+      <button class="tab-link" data-screen="tasks">タスク</button>
+      <button class="tab-link" data-screen="camera">カメラ</button>
+      <button class="tab-link" data-screen="settings">設定</button>
+    </nav>
+
+    <section class="screen active" data-screen="home">
+      <section class="card">
+        <div class="card-head">
+          <div>
+            <p class="eyebrow">進行状況</p>
+            <h2>今日のゴール</h2>
+          </div>
+          <span class="pill ghost">軽量モード</span>
+        </div>
+        <div class="stat-grid">
+          <div class="stat">
+            <span class="label">セッション</span>
+            <strong id="stat-sessions">3</strong>
+          </div>
+          <div class="stat">
+            <span class="label">完了率</span>
+            <strong id="stat-complete">72%</strong>
+          </div>
+          <div class="stat">
+            <span class="label">同期</span>
+            <strong id="stat-sync">OK</strong>
+          </div>
+        </div>
+        <div class="progress">
+          <span class="meta">次のチェックポイントまで</span>
+          <div class="bar"><div class="fill" style="width: 64%"></div></div>
+        </div>
+      </section>
+
+      <section class="card list">
+        <div class="card-head">
+          <p class="eyebrow">最近のニュース</p>
+          <button class="ghost small" id="refresh-news">更新</button>
+        </div>
+        <ul id="news-list">
+          <li><strong>サーバー安定性改善</strong><span class="meta">2分前</span></li>
+          <li><strong>イベント「夜間モード」開始</strong><span class="meta">1時間前</span></li>
+          <li><strong>UI最適化</strong><span class="meta">昨日</span></li>
+        </ul>
+      </section>
+    </section>
+
+    <section class="screen" data-screen="tasks">
+      <section class="card list">
+        <div class="card-head">
+          <div>
+            <p class="eyebrow">タスク</p>
+            <h2>指先タップで完了</h2>
+          </div>
+          <button class="ghost small" id="add-task">追加</button>
+        </div>
+        <ul id="task-list">
+          <li><label><input type="checkbox" /> キャッシュを同期</label><span class="pill">すぐ</span></li>
+          <li><label><input type="checkbox" checked /> 見た目を確認</label><span class="pill ghost">済</span></li>
+          <li><label><input type="checkbox" /> 共有リンクを送信</label><span class="pill">今日</span></li>
+        </ul>
+      </section>
+    </section>
+
+    <section class="screen" data-screen="camera">
+      <section class="card">
+        <div class="card-head">
+          <div>
+            <p class="eyebrow">カメラ入力</p>
+            <h2>リアルタイム検出</h2>
+            <p class="subtitle">SSD系モデルでラベルと枠を表示</p>
+          </div>
+          <span class="pill ghost" id="cam-status">待機中</span>
+        </div>
+        <div class="cam-wrap">
+          <video id="cam-video" autoplay playsinline muted></video>
+          <canvas id="cam-canvas"></canvas>
+          <div class="cam-hint">環境カメラを使用します</div>
+        </div>
+        <div class="buttons">
+          <button class="ghost" id="cam-start">カメラON</button>
+          <button class="primary" id="cam-detect">検出開始</button>
+          <button class="ghost" id="cam-stop">停止</button>
+          <button class="ghost" id="cam-snap">スナップショット</button>
+        </div>
+        <div class="cam-controls">
+          <label class="input-field">
+            <span>スコア閾値 (0.2〜0.9)</span>
+            <input type="range" id="cam-threshold" min="0.2" max="0.9" step="0.05" value="0.5" />
+          </label>
+          <label class="input-field">
+            <span>検出FPS (2〜15)</span>
+            <input type="range" id="cam-fps" min="2" max="15" step="1" value="5" />
+          </label>
+        </div>
+        <ul class="cam-log" id="cam-log">
+          <li class="meta">まだ結果はありません</li>
+        </ul>
+      </section>
+    </section>
+
+    <section class="screen" data-screen="settings">
+      <section class="card">
+        <div class="card-head">
+          <div>
+            <p class="eyebrow">設定</p>
+            <h2>モバイル最適化</h2>
+            <p class="subtitle">低負荷、ハイコントラスト、オフラインを切り替え。</p>
+          </div>
+        </div>
+        <div class="toggles">
+          <label class="switch">
+            <input type="checkbox" id="toggle-lowend" />
+            <span class="slider"></span>
+            <span class="label">低負荷モード</span>
+          </label>
+          <label class="switch">
+            <input type="checkbox" id="toggle-contrast" />
+            <span class="slider"></span>
+            <span class="label">ハイコントラスト</span>
+          </label>
+          <label class="switch">
+            <input type="checkbox" id="toggle-offline" />
+            <span class="slider"></span>
+            <span class="label">オフラインキャッシュ</span>
+          </label>
+        </div>
+        <div class="share">
+          <input type="text" id="share-url" value="https://example.com" aria-label="share" />
+          <button id="share-btn">共有</button>
+          <button class="ghost" id="copy-btn">コピー</button>
+        </div>
+      </section>
+    </section>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
